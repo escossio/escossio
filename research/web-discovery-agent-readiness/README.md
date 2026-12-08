@@ -30,3 +30,7 @@ A local observatory has been established for initial measurements across selecte
 - [Model Context Protocol](https://modelcontextprotocol.io/)
 
 Related engineering: [Attention Router](https://github.com/escossio/attention-router), [RouteBrain](https://github.com/escossio/routebrain), [TCP Brain](https://github.com/escossio/tcp-brain), and [Observabilidade](https://github.com/escossio/observabilidade).
+
+## Field reports and incident knowledge
+
+- [Google Search Console: service account email not found (2026-12-08)](incidents/2026-12-08-search-console-service-account-email-not-found.md) — three unsuccessful attempts, approximately 11 hours apart from initial account observation; unresolved, with reproduction steps, limitations and related references (English / português).
