@@ -34,3 +34,6 @@ Related engineering: [Attention Router](https://github.com/escossio/attention-ro
 ## Field reports and incident knowledge
 
 - [Google Search Console: service account email not found (2026-12-08)](incidents/2026-12-08-search-console-service-account-email-not-found.md) — three unsuccessful attempts, approximately 11 hours apart from initial account observation; service-account failure unresolved, read-only OAuth Personal mode workaround validated, with reproduction steps and limitations (English / português).
+
+- [robots.txt: origin update hidden by an edge cache (2026-12-08)](incidents/2026-12-08-robots-origin-edge-cache.md) — reproduced cache discrepancy, targeted invalidation, confirmed normal-URL delivery and policy preservation (English / português).
+- [CodeQL passed, but the PR was still blocked (2026-12-08)](incidents/2026-12-08-codeql-required-check-event.md) — inactive workflow restored, manual-event limitation identified, required PR checks validated and normal merge completed (English / português).
