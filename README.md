@@ -72,6 +72,10 @@ Architecture and benchmark evidence: **[Attention Router distributed CI lab](htt
 - **Observability is product behavior.** Health, state, delivery evidence and operational history must be inspectable.
 - **Changes should preserve what already works.** Validate the delta, look for regressions and keep rollback paths clear.
 
+## Ongoing research
+
+- [Web discovery and agent-ready engineering](research/web-discovery-agent-readiness/README.md) — measuring how public technical projects are discovered by search and AI systems, and studying reproducible operational knowledge for compatible agents.
+
 ## GitHub activity
 
 <p>
