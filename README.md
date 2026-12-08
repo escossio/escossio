@@ -29,26 +29,24 @@ My projects are usually built around the same idea: **make complex systems obser
 
 ## Distributed CI & reliability engineering
 
-I also build the infrastructure around the software. For Attention Router, I designed a **heterogeneous distributed CI control plane** that profiles real test duration and schedules work according to measured worker capacity instead of splitting jobs evenly.
+I also build the infrastructure around the software. For Attention Router, I designed a **heterogeneous distributed CI control plane** that ties validation to exact commit SHAs and explicit worker placement.
 
 ```mermaid
-flowchart LR
-    G[GitHub / exact commit SHA] --> C[CI Control Plane]
-    C --> P[Duration-aware scheduler]
-    P --> W3[CI03<br/>KVM virtualized worker]
-    P --> W1[CI01<br/>Bare-metal worker]
-    P --> W2[CI02<br/>Bare-metal worker]
-    W3 --> R[Aggregated evidence]
-    W1 --> R
-    W2 --> R
-    R --> A[GitHub Actions<br/>independent certification]
+flowchart TB
+    S["Exact commit SHA"] --> C["CI control plane"]
+    C --> D["distributed-python and distributed-postgres"]
+    S --> G["GitHub Actions and CodeQL"]
+    D --> M["Protected merge gates"]
+    G --> M
 ```
 
-On the measured PostgreSQL integration suite, the scheduler distributed **403 tests across 41 files** and brought worker wall time from **286 s to 99 s**. The complete control-plane invocation finished in about **103 s** — roughly **64% less elapsed time / 2.78× faster** than the initial single-worker baseline.
+**Historical benchmark — 19 September 2026.** A measured PostgreSQL integration suite of **403 tests across 41 files** was distributed across two bare-metal workers and one KVM virtualized worker. Worker wall time fell from a **286 s** initial single-worker baseline to **99 s**; the complete control-plane invocation finished in about **103 s** — roughly **64% less elapsed time / 2.78× faster** in that measured scenario. These figures describe that benchmark, not current PostgreSQL scheduling or a general performance guarantee.
 
-The design uses exact-SHA execution, disposable worktrees, synthetic PostgreSQL instances, persistent dependency caches, automatic re-profiling and a fail-closed rule when the test-file set changes. GitHub-hosted CI remains an independent final certification boundary.
+**Current documented policy.** PostgreSQL validation uses one designated worker, with no automatic fallback. Full Python and PostgreSQL suite results are reported through the required `distributed-python` and `distributed-postgres` checks. GitHub Actions provides lightweight Python/SDK preflight and repository-native gates such as transport, Docker and secret scanning; CodeQL supplies static analysis. These gates have separate scopes, and the PostgreSQL suite is not rerun on a GitHub-hosted runner.
 
-Architecture and benchmark evidence: **[Attention Router distributed CI lab](https://github.com/escossio/attention-router/tree/main/ops/provisioning/distributed-ci-lab)**.
+The lab uses exact-SHA execution, disposable worktrees, synthetic PostgreSQL instances and persistent dependency caches. Verified test-selection changes require re-profiling instead of silently reducing coverage. A successful check applies to its identified commit and environment; it is not production certification.
+
+Architecture, benchmark context and current boundaries: **[Engineering evidence](https://github.com/escossio/attention-router/blob/main/docs/engineering-evidence.md)** · **[Distributed CI lab](https://github.com/escossio/attention-router/tree/main/ops/provisioning/distributed-ci-lab)**.
 
 ## Tools & technologies
 
