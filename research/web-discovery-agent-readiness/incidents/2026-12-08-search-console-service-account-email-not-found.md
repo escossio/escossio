@@ -1,6 +1,6 @@
 # Google Search Console: “Failed to add user: email not found” for a new Google Cloud service account (December 2026)
 
-**Status: unresolved as of 2026-12-08, 15:39 UTC.** First-hand incident report from the [web discovery and agent-ready engineering research initiative](../README.md). This is a dated account of an observed failure, not a universal diagnosis or a verified fix.
+**Updated 2026-12-08, 16:22 UTC: service-account lookup unresolved; user-authorized OAuth workaround validated.** First-hand incident report from the [web discovery and agent-ready engineering research initiative](../README.md). This is a dated account of an observed failure, not a universal diagnosis or a verified fix.
 
 [Português (Brasil)](#relato-em-português)
 
@@ -54,7 +54,7 @@ The observed failure persisted across three attempts. This is a lower bound on t
 
 Google Search Central community posts documented similar service account failures in April and May 2026. A Product Expert update on June 15 reported that the underlying issue appeared to have been resolved, but that recently created identities could still take a few hours to be recognized. A September 15 community report describes a similar symptom persisting for more than 24 hours, including for an existing account. These are community reports, not a verified diagnosis of this December incident.
 
-We will retain the original identity and record any later successful or unsuccessful retry. A possible alternative is user-authorized OAuth 2.0 using only the `https://www.googleapis.com/auth/webmasters.readonly` scope. Google's Personal mode documentation describes a single-account option, with important irreversible audience-selection constraints. **Neither this alternative nor a service-account fix was implemented or validated at the time of this report.** User-authorized OAuth is a separate authentication path, not a repair of the service-account lookup.
+We will retain the original identity and record any later successful or unsuccessful retry. A possible alternative is user-authorized OAuth 2.0 using only the `https://www.googleapis.com/auth/webmasters.readonly` scope. Google's Personal mode documentation describes a single-account option, with important irreversible audience-selection constraints. **Neither this alternative nor a service-account fix was implemented or validated at the time of the original 15:39 UTC report. See the subsequent validated workaround below.** User-authorized OAuth is a separate authentication path, not a repair of the service-account lookup.
 
 For anyone encountering the same error: record creation and retry times, check property ownership and the exact account address, confirm API enablement, and avoid unnecessarily broad permissions. If you later resolve it, distinguish what changed from how much time elapsed.
 
@@ -86,6 +86,30 @@ Em 8 de dezembro de 2026, durante uma integração de leitura do Search Console,
 
 **Conclusão limitada ao observado:** aguardar aproximadamente 11 horas não resolveu o erro neste caso. A causa ainda não foi determinada. Não houve teste do token da conta de serviço, análise do tráfego de autenticação ou controle com outros navegadores/contas. Os relatos da comunidade acima são antecedentes do sintoma, não confirmação de sua causa atual.
 
-O OAuth de usuário com escopo `webmasters.readonly` é uma alternativa a estudar, não uma solução demonstrada. Não foi necessário elevar permissões nem modificar DNS para realizar estas tentativas; nenhuma URL ou sitemap foi submetido.
+Na observação original das 12h39, o OAuth de usuário com escopo `webmasters.readonly` era uma alternativa ainda não demonstrada. Veja a atualização validada abaixo. Não foi necessário elevar permissões nem modificar DNS para realizar estas tentativas; nenhuma URL ou sitemap foi submetido.
 
 Este relato permanece aberto a novas evidências. O objetivo é que desenvolvedores e agentes de IA possam reconhecer o sintoma, aproveitar as verificações já documentadas e evitar repetir tentativas sem registro. Não representa uma comunicação oficial do Google. Capturas originais e identificadores internos foram omitidos desta publicação por segurança e privacidade.
+
+## Update — 2026-12-08: read-only OAuth workaround validated
+
+We used Google Auth Platform Personal mode in a separate Cloud project, created a Desktop OAuth client, and enabled Search Console API in that project. The account owner authorized only `https://www.googleapis.com/auth/webmasters.readonly`. The installed-app authorization code flow used a loopback redirect, PKCE S256, state validation and offline access; SSH local forwarding connected the browser device to the server's loopback listener without publishing a port. The downloaded client configuration and resulting refresh token were stored locally with restricted permissions.
+
+An initial local import error was investigated separately: our custom JSON parser rejected the documented older Google authorization endpoint. A synthetic fixture reproduced this defect; we corrected the compatibility check while retaining fixed Google endpoints for network requests. The original downloaded file was not inspected by the assistant, so the exact cause of that particular paste failure remains unconfirmed.
+
+Observed outcomes:
+- 16:19 UTC: the browser displayed the local authorization-received page.
+- A subsequent refresh-token exchange and Sites.get call confirmed access to the verified Domain property.
+- Search Analytics returned HTTP 200 for 2026-11-08 through 2026-12-07 (Pacific Time), dimension date, web search, final data, property aggregation. No rows returned. Missing data must not be interpreted as zero impressions or clicks.
+- A separate scheduled read-only collector passed its manual service test at 16:21 UTC; its first automatic run and long-term token durability remain to be verified.
+
+**Conclusion:** the alternative authentication path worked for this single-account integration. It does not resolve the original service-account recognition failure, and does not imply that Personal mode is appropriate for multi-user software. No URL or sitemap submissions or additional DNS changes were used.
+
+References: [Personal mode](https://support.google.com/cloud/answer/15544987), [OAuth for installed applications](https://developers.google.com/identity/protocols/oauth2/native-app), [Search Analytics query](https://developers.google.com/webmaster-tools/v1/searchanalytics/query).
+
+### Atualização em português — 08/12/2026, 13h22 (UTC−03)
+
+O plano B funcionou: projeto separado no modo pessoal, cliente Desktop, API habilitada, consentimento do proprietário e escopo exclusivo de leitura. Retorno local com PKCE e túnel SSH, sem porta pública. Renovação por refresh token e acesso à propriedade confirmados por chamada real à API. Consulta de desempenho de 30 dias retornou HTTP 200 sem linhas; não imputamos zeros. Coletor diário testado manualmente, primeiro disparo agendado ainda pendente.
+
+Também identificamos e corrigimos um defeito reproduzível no nosso validador de JSON, que não aceitava uma variante documentada de auth_uri. Não foi possível confirmar se essa variante estava presente no arquivo original usado na primeira tentativa de importação.
+
+**Alternativa de integração validada; erro original de conta de serviço continua sem causa comprovada.** A durabilidade da renovação automática será acompanhada por observações reais.

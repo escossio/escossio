@@ -33,4 +33,4 @@ Related engineering: [Attention Router](https://github.com/escossio/attention-ro
 
 ## Field reports and incident knowledge
 
-- [Google Search Console: service account email not found (2026-12-08)](incidents/2026-12-08-search-console-service-account-email-not-found.md) — three unsuccessful attempts, approximately 11 hours apart from initial account observation; unresolved, with reproduction steps, limitations and related references (English / português).
+- [Google Search Console: service account email not found (2026-12-08)](incidents/2026-12-08-search-console-service-account-email-not-found.md) — three unsuccessful attempts, approximately 11 hours apart from initial account observation; service-account failure unresolved, read-only OAuth Personal mode workaround validated, with reproduction steps and limitations (English / português).
